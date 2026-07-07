@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Pengadaan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+</head>
+<body>
+
+    <h1>Data Pengadaan</h1>
+
+    <div>
+        <input type="text" id="namaPenyedia" placeholder="Nama Penyedia">
+        <input type="text" id="alamatPenyedia" placeholder="Alamat">
+        <button id="btnSimpan">Simpan Data Penyedia</button>
+    </div>
+
+    <script>
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        async function kirimData() {
+            // 1. Ambil nilai dari input berdasarkan ID
+            const nama = document.getElementById('namaPenyedia').value;
+            const alamat = document.getElementById('alamatPenyedia').value;
+
+            // 2. Validasi input agar tidak kosong
+            if (!nama || !alamat) {
+                alert("Harap isi nama dan alamat!");
+                return;
+            }
+
+            console.log("Mencoba kirim data:", { nama, alamat });
+
+            // 3. Kirim data ke Supabase
+            const { data, error } = await client
+                .from('Penyedia')
+                .insert([{ Nama_Penyedia: nama, Alamat: alamat }])
+                .select();
+
+            if (error) {
+                console.error('Error dari Supabase:', error);
+                alert('Gagal: ' + error.message);
+            } else {
+                console.log('Berhasil:', data);
+                alert('Data berhasil masuk ke Supabase!');
+                
+                // Opsional: Bersihkan input setelah sukses
+                document.getElementById('namaPenyedia').value = '';
+                document.getElementById('alamatPenyedia').value = '';
+            }
+        }
+
+        document.getElementById('btnSimpan').addEventListener('click', kirimData);
+    </script>
+</body>
+</html>
